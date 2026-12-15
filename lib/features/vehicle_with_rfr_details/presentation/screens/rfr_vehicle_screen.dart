@@ -3,36 +3,18 @@ import 'package:provider/provider.dart';
 import 'package:qr_code/core/app_colors/app_colors.dart';
 import 'package:qr_code/core/provider/app_theme_provider.dart';
 import 'package:qr_code/features/details/widgets/specifications_grid.dart';
-import 'package:qr_code/features/details/widgets/vehicle_tab_bar.dart';
-import '../../widget/case0.dart';
-import '../../widget/case1.dart';
 import '../widget/vehicle_header_card.dart';
 
 class RfrVehicleScreen extends StatefulWidget {
-  const RfrVehicleScreen({super.key,required this.plateNumber});
+  const RfrVehicleScreen({super.key,required this.plateNumber, this.showBack = true});
   final String plateNumber;
+  final bool showBack;
 
   @override
   State<RfrVehicleScreen> createState() => _RfrVehicleScreenState();
 }
 
 class _RfrVehicleScreenState extends State<RfrVehicleScreen> {
-  int _selectedTabIndex = 0;
-
-  Widget _buildTabContent() {
-    switch (_selectedTabIndex) {
-      case 0:
-        return Case0();
-
-
-      case 1:
-        return Case1();
-
-      default:
-        return const SizedBox.shrink();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     var themeProvider = Provider.of<AppThemeProvider>(context);
@@ -40,10 +22,13 @@ class _RfrVehicleScreenState extends State<RfrVehicleScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.maybePop(context),
-        ),
+        automaticallyImplyLeading: widget.showBack,
+        leading: widget.showBack
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => Navigator.maybePop(context),
+              )
+            : null,
         title: const Text('تفاصيل العربية'),
       ),
       body: Column(
@@ -61,20 +46,6 @@ class _RfrVehicleScreenState extends State<RfrVehicleScreen> {
                     child:
                     SpecificationsGrid(plateNumber: widget.plateNumber,),
                   ),
-                  VehicleTabBar(
-                    hasRfr: true,
-                    selectedIndex: _selectedTabIndex,
-                    onTabSelected: (index) {
-                      setState(() {
-                        _selectedTabIndex = index;
-                      });
-                    },
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: _buildTabContent(),
-                  ),
-
                   const SizedBox(height: 10),
                 ],
               ),

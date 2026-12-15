@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "730423968469",
+    "project_id": "naoloni",
+    "storage_bucket": "naoloni.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:730423968469:android:6d9a1236ebb0788e22585c",
+        "android_client_info": {
+          "package_name": "com.example.qr_code"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeiOwbo-ctL3AYxqFc-wF_fetsaLXawyk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

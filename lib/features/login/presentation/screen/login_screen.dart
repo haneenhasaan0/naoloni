@@ -22,7 +22,7 @@ class LoginScreen extends StatelessWidget {
           }
           else if(state is LoginFailState){
             context.pop();
-            return showToast(context, "يوجد خطأ في كلمة السر او ال ID",StateType.error);
+            return showToast(context, "يوجد خطأ في كلمة السر أو الكود",StateType.error);
           }
           else if (state is LoginSuccessState) {
             context.pop();

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_code/core/app_colors/app_colors.dart';
 import 'package:qr_code/core/app_styles/app_styles.dart';
 import 'package:qr_code/core/widget/custom_form_field.dart';
-import 'package:qr_code/features/casual_mission/presentation/cubit/value_cubit/value_state.dart';
 import 'package:qr_code/features/home/data/repo/driver_vehicle_repo.dart';
 import 'package:qr_code/features/casual_mission/data/repo/vehicle_plates_repo.dart';
 import 'package:qr_code/features/licence/presentation/widget/shimmer_license.dart';
@@ -15,7 +14,6 @@ import '../../data/model/casual_mission_request.dart';
 import '../../data/model/mission.dart';
 import '../cubit/casual_type/casual_type_Cubit.dart';
 import '../cubit/casual_type/casual_type_state.dart';
-import '../cubit/value_cubit/value_cubit.dart';
 import 'mission_date_field.dart';
 import 'mission_dropdown.dart';
 
@@ -33,9 +31,11 @@ class MissionCard extends StatefulWidget {
     this.value,
     required this.date,
     this.onItemChanged,
+    required this.id
   });
 
   final int number;
+  final String id;
   final VoidCallback onChanged;
   final VoidCallback onDelete;
   final ValueChanged<CasualMissionItem>? onItemChanged;
@@ -123,7 +123,7 @@ class _MissionCardState extends State<MissionCard> {
     try {
       final code = widget.code.trim();
 
-      final details = await DriverDetailsRepo.getDriverDetails();
+      final details = await DriverDetailsRepo.getDriverDetails(widget.id);
       debugPrint('CODE = "$code"');
       debugPrint('USERNAMES = ${details?.data.map((d) => d.userName).take(10).toList()}');
       debugPrint('DRIVER ID = $_driverId');
@@ -344,36 +344,6 @@ class _MissionCardState extends State<MissionCard> {
                     label: 'تاريخ بداية المأمورية (النهاردة)',
                     date: _date,
                     onChanged: (_) {},
-                  ),
-                ),
-                BlocProvider(
-                  create: (context) => ValueCubit()..fetchVehicleList(),
-                  child: BlocConsumer<ValueCubit, ValueState>(
-                    listener: (context, state) {
-                      if (state is ValueError) {
-                        showToast(context, state.msg, StateType.error);
-                      }
-                    },
-                    builder: (context, state) {
-                      if (state is ValueLoading) {
-                        return ShimmerLicense(width: double.infinity, height: 50);
-                      }
-                      if (state is ValueSuccess) {
-                        // القيمة = قيمة النوع × عدد أيام المأمورية (من البداية للنهاية)
-                        _totalCtrl.text = (_daysCount * _wage).toStringAsFixed(2);
-                        return IgnorePointer(
-                          child: CustomFormField(
-                            borderSide: BorderSide(color: AppColors.borderColor),
-                            hintText: "القيمة",
-                            hintStyle: Theme.of(context).textTheme.bodyMedium,
-                            preIcon: Icon(Icons.attach_money),
-                            controller: _totalCtrl,
-                            fillColor: Theme.of(context).scaffoldBackgroundColor,
-                          ),
-                        );
-                      }
-                      return SizedBox();
-                    },
                   ),
                 ),
               ],

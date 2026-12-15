@@ -50,6 +50,8 @@ class Datum {
         this.driverId,
         this.driverName,
         this.rfrStatus,
+        this.status,
+        this.workOrderStatus,
         this.issuedDate,
         this.issuedBy,
         this.businessSectorNameAr,
@@ -86,6 +88,10 @@ class Datum {
     int? driverId;
     String? driverName;
     int? rfrStatus;
+    /// حالة البلاغ: Open / Closed
+    String? status;
+    /// حالة أمر الشغل في الورشة: 1 = Active، 2 = Closed، 3 = Opened
+    int? workOrderStatus;
     DateTime? issuedDate;
     String? issuedBy;
     String? businessSectorNameAr;
@@ -128,6 +134,8 @@ class Datum {
         driverId: json["driverId"],
         driverName: json["driverName"],
         rfrStatus: json["rfrStatus"],
+        status: json["status"]?.toString(),
+        workOrderStatus: int.tryParse('${json["workOrderStatus"]}'),
         issuedDate: json["issuedDate"] == null
             ? null
             : DateTime.tryParse(json["issuedDate"].toString()),
@@ -166,6 +174,8 @@ class Datum {
         "driverId": driverId,
         "driverName": driverName,
         "rfrStatus": rfrStatus,
+        "status": status,
+        "workOrderStatus": workOrderStatus,
         "issuedDate": issuedDate?.toIso8601String(),
         "issuedBy": issuedBy,
         "businessSectorNameAr": businessSectorNameAr,

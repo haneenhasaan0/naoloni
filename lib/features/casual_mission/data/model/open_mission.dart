@@ -53,7 +53,8 @@ class OpenMission {
 
   num valueUntil(DateTime end) => wage * daysUntil(end);
 
-  /// الطلب اللي بيتبعت للـ FMS وقت الإنهاء: مأمورية واحدة (Id = 0) بعدد الأيام
+  /// الطلب اللي بيتبعت للـ FMS وقت الإنهاء: نفس المأمورية اللي اتسجلت في البداية
+  /// (Id = missionId، أو 0 لو مالهاش id) بعدد الأيام
   /// والقيمة الإجمالية. يوم الإنهاء نفسه مابيتبعتش (ToDate = تاريخ البداية).
   CasualMissionRequest endRequest(DateTime end) {
     final days = daysUntil(end);
@@ -63,7 +64,7 @@ class OpenMission {
       businessSectorId: sectorId ?? 1,
       casualMissionJson: [
         CasualMissionItem(
-          id: 0,
+          id: missionId ?? 0,
           driverId: driverId,
           businessSectorId: sectorId,
           vehicleId: vehicleId,

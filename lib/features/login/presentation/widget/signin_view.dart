@@ -39,15 +39,15 @@ class SignInView extends StatelessWidget {
                         ).textTheme.bodyLarge?.copyWith(fontSize: 20),
                       ),
                       SizedBox(height: 12),
-                      Text("من فضلك ادخل ال id",style: AppStyles.semiBold.copyWith(color:Colors.black),),
+                      Text("من فضلك ادخل الكود",style: AppStyles.semiBold.copyWith(color:Colors.black),),
                       SizedBox(height: 4),
                       CustomFormField(
                         controller: cubit.id,
                         fillColor: Colors.white.withOpacity(0.15),
-                        hintText: "ID",
+                        hintText: "الكود",
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return "من فضلك ادخل رقم id";
+                            return "من فضلك ادخل الكود";
                           }
                           return null;
                         },
@@ -57,7 +57,7 @@ class SignInView extends StatelessWidget {
                       SizedBox(height: 4),
                       PasswordTextFormField(
                         controller: cubit.password,
-                        hintText: "Password",
+                        hintText: "كلمة السر",
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return "من فضلك ادخل كلمة المرور";

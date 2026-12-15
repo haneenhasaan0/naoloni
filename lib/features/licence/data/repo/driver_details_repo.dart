@@ -7,12 +7,13 @@ import 'package:qr_code/core/services/local/shared_pref.dart';
 import 'package:qr_code/features/licence/data/model/driver_details_reponse.dart';
 
 class DriverDetailsRepo {
-  static Future<DriverDetailsReponse?> getDriverDetails() async {
+  static Future<DriverDetailsReponse?> getDriverDetails(String id) async {
     try {
       var response = await ApiProvider.get(
-        endPoint: ApiConstants.driverDetails,
+        // سواق واحد برقم الموظف بدل ما نجيب كل السواقين وندوّر فيهم
+        endPoint: ApiConstants.driverSearchByEmployeeNo,
         queryParam: {
-          "IsDeleted":"false"
+          "EmployeeNo": id,
         },
         header:
         { "Authorization": "Bearer ${SharedPref.getToken()}",

@@ -1,8 +1,14 @@
+import 'dart:async';
+import 'dart:developer' show log;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_code/features/casual_mission/data/model/casual_mission_request.dart';
 import '../../../../core/app_styles/app_styles.dart';
+import '../../../../core/widget/egp_icon.dart';
+import '../../../../core/widget/snack_bar.dart';
+import '../../data/repo/casual_mission_repo.dart';
 import '../../data/model/mission.dart';
 import '../../data/model/open_mission.dart';
 import '../../data/model/vehicle_list_reponse.dart' show CasualMissionType;
@@ -19,7 +25,12 @@ class MissionsScreen extends StatefulWidget {
   State<MissionsScreen> createState() => _MissionsScreenState();
 }
 
-class _MissionsScreenState extends State<MissionsScreen> {
+class _MissionsScreenState extends State<MissionsScreen> with WidgetsBindingObserver {
+  /// كل قد إيه نشيّك إن المأمورية المفتوحة لسه موجودة في الـ FMS.
+  static const _syncEvery = Duration(seconds: 30);
+  Timer? _syncTimer;
+  bool _syncing = false;
+
   var missions = [Mission()];
   var _details = TextEditingController();
   CasualMissionItem? _item;
@@ -36,7 +47,23 @@ class _MissionsScreenState extends State<MissionsScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadPlates();
+    _syncWithFms();
+    _syncTimer = Timer.periodic(_syncEvery, (_) => _syncWithFms());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // رجعت للتطبيق (مثلًا بعد ما مسحتها من الـ FMS): نشيّك تاني
+    if (state == AppLifecycleState.resumed) _syncWithFms();
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   List<CasualMissionType> _types = []; // أنواع المهام (لعرضها وتعديلها)
@@ -55,14 +82,106 @@ class _MissionsScreenState extends State<MissionsScreen> {
   String? _plateOf(int? vehicleId) =>
       _plates.where((v) => v.id == vehicleId).firstOrNull?.plate;
 
-  /// مسح المأمورية المفتوحة من الموبايل.
-  /// ملاحظة: مفيش endpoint لمسحها من السيرفر، فبتتمسح هنا بس.
+  bool _deleting = false;
+
+  /// لو المأمورية المفتوحة اتمسحت من الـ FMS، نمسحها من الموبايل كمان.
+  /// لو معرفناش نتأكد (مفيش نت مثلًا) بنسيبها زي ما هي.
+  /// الـ FMS هو المرجع: بنجيب مأموريات السواق منه ونقارن بيوم بداية المأمورية.
+  ///  - المأمورية اللي على الموبايل مش موجودة في يوم بدايتها في الـ FMS -> اتمسحت.
+  ///  - موجودة وأيامها اتسجلت (Days > 1) -> اتقفلت من الـ FMS.
+  ///  - موجودة ولسه مفتوحة -> بنحفظ الـ Id بتاعها لو مكانش محفوظ.
+  ///  - مفيش مأمورية على الموبايل وفي الـ FMS مأمورية مفتوحة (Days = 0) للسواق
+  ///    -> بنعرضها في التطبيق.
+  /// لو الطلب فشل (مفيش نت مثلًا) مابنغيّرش حاجة.
+  Future<void> _syncWithFms() async {
+    if (_syncing || _deleting) return;
+    final open = _open;
+    _syncing = true;
+    List<Map>? rows;
+    try {
+      rows = await CasualMissionRepo.driverMissions(widget.code, open?.driverId);
+    } finally {
+      _syncing = false;
+    }
+    if (rows == null || !mounted || !identical(_open, open)) return;
+
+    if (open == null) {
+      final openRows = rows
+          .where((r) =>
+              CasualMissionRepo.rowDays(r) <= CasualMissionRepo.openDays &&
+              CasualMissionRepo.rowDate(r) != null &&
+              CasualMissionRepo.rowId(r) != null)
+          .toList()
+        ..sort((a, b) => CasualMissionRepo.rowDate(b)!.compareTo(CasualMissionRepo.rowDate(a)!));
+      final r = openRows.firstOrNull;
+      if (r == null) return;
+      final restored = OpenMission(
+        missionId: CasualMissionRepo.rowId(r),
+        driverId: CasualMissionRepo.rowDriverId(r),
+        sectorId: CasualMissionRepo.rowSectorId(r),
+        vehicleId: CasualMissionRepo.rowVehicleId(r),
+        typeId: CasualMissionRepo.rowTypeId(r),
+        notes: '${r['notes'] ?? ''}'.trim(),
+        wage: CasualMissionRepo.rowValue(r),
+        start: CasualMissionRepo.rowDate(r)!,
+      );
+      await restored.save(widget.code);
+      if (!mounted || _open != null) return;
+      setState(() => _open = restored);
+      showToast(context, 'السواق عنده مأمورية مفتوحة على النظام، اتعرضت هنا', StateType.success);
+      return;
+    }
+
+    final startDay = DateTime(open.start.year, open.start.month, open.start.day);
+    final id = open.missionId;
+    final match = rows.where((r) {
+      if (id != null) return CasualMissionRepo.rowId(r) == id;
+      // مأمورية قديمة من غير Id: نفس يوم البداية ونفس العربية
+      return CasualMissionRepo.rowDate(r) == startDay &&
+          (open.vehicleId == null || CasualMissionRepo.rowVehicleId(r) == open.vehicleId);
+    }).firstOrNull;
+    log('SYNC open=$id start=$startDay rows=${rows.length} match=${match == null ? null : CasualMissionRepo.rowId(match)} days=${match == null ? null : CasualMissionRepo.rowDays(match)}');
+
+    if (match == null) {
+      await _onEnded(); // اتمسحت من النظام: بنمسحها من التطبيق بهدوء
+      return;
+    }
+    if (CasualMissionRepo.rowDays(match) > 1) {
+      await _onEnded();
+      if (mounted) {
+        showToast(context, 'المأمورية اتقفلت من النظام، فاتقفلت في التطبيق كمان', StateType.success);
+      }
+      return;
+    }
+    if (id == null) {
+      final withId = OpenMission(
+        missionId: CasualMissionRepo.rowId(match),
+        driverId: open.driverId,
+        sectorId: open.sectorId ?? CasualMissionRepo.rowSectorId(match),
+        vehicleId: open.vehicleId,
+        typeId: open.typeId,
+        notes: open.notes,
+        wage: open.wage,
+        start: open.start,
+      );
+      await withId.save(widget.code);
+      if (mounted && identical(_open, open)) setState(() => _open = withId);
+    }
+  }
+
+  /// مسح المأمورية المفتوحة من الـ FMS (Driver/DeleteCasualMission) ومن الموبايل.
   Future<void> _discard() async {
+    final open = _open;
+    if (open == null || _deleting) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('مسح المأمورية'),
-        content: const Text('متأكدة إنك عايزة تمسحي المأمورية المفتوحة؟'),
+        content: Text(open.missionId == null
+            ? 'متأكد إنك عايز تمسح المأمورية المفتوحة؟\n'
+                'مالهاش رقم على النظام، فهتتمسح من الموبايل بس.'
+            : 'متأكد إنك عايز تمسح المأمورية المفتوحة؟\n'
+                'هتتمسح من النظام ومن الموبايل.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
           TextButton(
@@ -72,7 +191,25 @@ class _MissionsScreenState extends State<MissionsScreen> {
         ],
       ),
     );
-    if (ok == true) await _onEnded();
+    if (ok != true) return;
+    final id = open.missionId;
+    if (id != null) {
+      setState(() => _deleting = true);
+      final deleted = await CasualMissionRepo.deleteCasualMission(id);
+      if (!mounted) return;
+      setState(() => _deleting = false);
+      if (deleted != true) {
+        // ممكن تكون اتمسحت من الـ FMS قبل كده: نتأكد قبل ما نقول إنها فشلت
+        final exists = await CasualMissionRepo.missionExists(id, open.start, open.sectorId ?? 1);
+        if (!mounted) return;
+        if (exists != false) {
+          showToast(context, 'المأمورية ماتمسحتش من النظام، جرّب تاني', StateType.error);
+          return;
+        }
+      }
+    }
+    await _onEnded();
+    if (mounted) showToast(context, 'تم مسح المأمورية', StateType.success);
   }
 
   /// تعديل العربية والتفاصيل للمأمورية المفتوحة (بتتبعت مع الإنهاء).
@@ -203,12 +340,11 @@ class _MissionsScreenState extends State<MissionsScreen> {
   Future<void> _finish(OpenMission open) async {
     final end = DateTime.now();
     final days = open.daysUntil(end);
-    final value = open.valueUntil(end);
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('تم إنهاء المأمورية'),
-        content: Text('عدد الأيام: $days\nالقيمة: ${value.toStringAsFixed(2)}'),
+        content: Text('عدد الأيام: $days'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تمام')),
         ],
@@ -231,9 +367,11 @@ class _MissionsScreenState extends State<MissionsScreen> {
   Widget _openMissionPanel(OpenMission open) {
     final today = DateTime.now();
     final fmt = DateFormat('d/M/yyyy');
-    Widget row(IconData icon, String label, String value) => Row(
+    Widget row(IconData? icon, String label, String value) => Row(
           children: [
-            Icon(icon, size: 20, color: const Color(0xFF2563EB)),
+            icon == null
+                ? const EgpIcon(size: 20, color: Color(0xFF2563EB))
+                : Icon(icon, size: 20, color: const Color(0xFF2563EB)),
             const SizedBox(width: 8),
             Text(label),
             const Spacer(),
@@ -277,9 +415,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
             row(Icons.play_arrow_rounded, 'تاريخ البداية', fmt.format(open.start)),
             row(Icons.today_outlined, 'عدد الأيام لحد دلوقتي',
                 '${open.daysUntil(today)}'),
-            row(Icons.attach_money, 'القيمة لحد دلوقتي',
-                open.valueUntil(today).toStringAsFixed(2)),
-            const Text('تاريخ النهاية هيتسجل بيوم ما تدوسي "إنهاء المأمورية".'),
+            const Text('تاريخ النهاية هيتسجل بيوم ما تدوس "إنهاء المأمورية".'),
           ],
         ),
       ),
@@ -325,6 +461,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
               for (var i = 0; i < missions.length; i++)
                 MissionCard(
                   date: DateTime.now(),
+                  id: widget.code,
                   selectedVehicle: null,
                   code: widget.code,
                   key: ObjectKey(missions[i]),

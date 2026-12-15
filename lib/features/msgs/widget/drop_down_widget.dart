@@ -9,6 +9,7 @@ class DropDownWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return             DropdownButtonFormField(
+      initialValue: "option3",
 
       borderRadius: BorderRadius.circular(16),
       dropdownColor:Theme.of(context).scaffoldBackgroundColor,
@@ -41,8 +42,6 @@ class DropDownWidget extends StatelessWidget {
         ),
       ),
       items: [
-        DropdownMenuItem(value: "option1", child: Text("طلب مأمورية",style: Theme.of(context).textTheme.bodyMedium,)),
-        DropdownMenuItem(value: "option2", child: Text("طلب مستند", style: Theme.of(context).textTheme.bodyMedium,)),
         DropdownMenuItem(value: "option3", child: Text("شكوى",style: Theme.of(context).textTheme.bodyMedium,)),
       ],
       onChanged: (value) {},

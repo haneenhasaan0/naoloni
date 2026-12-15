@@ -18,14 +18,14 @@ class ValueCubit extends Cubit<ValueState> {
       }
 
       if (response.data.isEmpty) {
-        emit(ValueError(msg: 'Data is empty'));
+        emit(ValueError(msg: 'مفيش بيانات'));
         return;
       }
 
       final list = response.data.first;
 
       if (list.attendanceStatus.isEmpty) {
-        emit(ValueError(msg: 'Attendance Status is empty'));
+        emit(ValueError(msg: 'مفيش حالات حضور'));
         return;
       }
 

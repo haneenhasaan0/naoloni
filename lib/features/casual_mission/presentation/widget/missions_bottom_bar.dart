@@ -21,7 +21,7 @@ class MissionsBottomBar extends StatelessWidget {
   /// true = المأمورية مفتوحة، والزرار بيبقى "إنهاء المأمورية".
   final bool isEnd;
   final ValueChanged<int?>? onSaved;
-  /// الإنهاء محلي بالكامل: الشاشة بتحسب الأيام والقيمة من غير ما تستنى رد السيرفر.
+  /// بيتنده بعد ما الـ FMS يقبل الإنهاء: الشاشة بتعرض الأيام والقيمة وتقفل المأمورية.
   final VoidCallback? onEndPressed;
   @override
   Widget build(BuildContext context) {

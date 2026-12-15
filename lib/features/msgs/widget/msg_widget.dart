@@ -24,7 +24,7 @@ class MsgWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              "📤 ابعت طلب أو شكوى",
+              "📤 ابعت شكوى",
              style: AppStyles.bold.copyWith(color: AppColors.purpleColor, fontSize: 16)),
 
             SizedBox(height: 12),
@@ -85,7 +85,7 @@ class MsgWidget extends StatelessWidget {
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.yellowColor),
               onPressed: () {},
               child: Text(
-                "ارسال طلب ",
+                "ارسال شكوى",
                 style: AppStyles.semiBold.copyWith(
                   color: Colors.black,
                   fontSize: 12,

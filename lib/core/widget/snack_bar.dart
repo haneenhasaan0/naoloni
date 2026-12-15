@@ -16,6 +16,10 @@ String errorMsg, [
       behavior: SnackBarBehavior.floating,
       margin: const EdgeInsets.all(10),
       elevation: 0,
+      // لون ثابت حسب النوع عشان النص الأبيض يتقري في الفاتح والدارك
+      backgroundColor: type == StateType.error
+          ? AppColors.redColor
+          : AppColors.greenColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
 
       content: Row(
@@ -23,6 +27,7 @@ String errorMsg, [
           Icon(
             type == StateType.error ? Icons.error : Icons.check,
             size: 20,
+            color: Colors.white,
           ),
           const Gap(10),
           Expanded(

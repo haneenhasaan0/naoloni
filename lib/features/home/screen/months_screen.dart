@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:qr_code/core/app_colors/app_colors.dart';
 import 'package:qr_code/core/app_styles/app_styles.dart';
-import 'package:qr_code/features/covenant/screen/convenant_screen.dart';
-import 'package:qr_code/features/delivery_and_receipt/screen/delivety_and_receipt.dart';
+// import 'package:qr_code/features/covenant/screen/convenant_screen.dart';
+// import 'package:qr_code/features/delivery_and_receipt/screen/delivety_and_receipt.dart';
 import 'package:qr_code/features/home/widget/app_drawer.dart';
 import 'package:qr_code/features/home/widget/driver_details.dart';
+import 'package:qr_code/features/home/widget/hr_announcements.dart';
+import 'package:qr_code/features/home/widget/docs_validity_chips.dart';
+import 'package:qr_code/features/home/widget/work_days_card.dart';
 import 'package:qr_code/features/home/widget/list_of_month.dart';
-import 'package:qr_code/features/msgs/screen/msgs_screen.dart';
-import 'package:qr_code/features/rate/screen/rate_screen.dart';
+// import 'package:qr_code/features/msgs/screen/msgs_screen.dart';
+// import 'package:qr_code/features/rate/screen/rate_screen.dart';
 
-import '../../nakalty/screen/nakalty_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key,required this.userName,required this.driverName});
@@ -21,11 +23,11 @@ class HomeScreen extends StatelessWidget {
     // (العنوان، الوصف، الأيقونة، اللون، الشاشة) - كل كارت بيفتح قسمه في صفحة لوحده
     final sections = <(String, String, IconData, Color, Widget)>[
       ('الشهور', 'رحلاتك الشهرية', Icons.calendar_month, AppColors.purpleColor, ListOfMonth(driverName: driverName)),
-      ('نقلاتي', 'تابع نقلاتك', Icons.local_shipping_outlined, const Color(0xFF0EA5E9), const NakaltyScreen()),
-      ('رسائل', 'الإشعارات والرسائل', Icons.mail_outline, const Color(0xFFEC4899), const MsgScreen()),
-      ('تسليم وتسلم', 'الاستلام والتسليم', Icons.handshake_outlined, const Color(0xFF10B981), const DeliveryAndReceipt()),
-      ('العهدة', 'عهدتك الحالية', Icons.account_balance_wallet_outlined, AppColors.yellowColor, const CovenantScreen()),
-      ('المعدل', 'معدل الوقود', Icons.local_gas_station_outlined, const Color(0xFFEF4444), const RateScreen()),
+      // مخفية مؤقتاً (متشالة من الرئيسية). فك التعليق + الـ imports فوق عشان ترجع.
+      // ('رسائل', 'الإشعارات والرسائل', Icons.mail_outline, const Color(0xFFEC4899), const MsgScreen()),
+      // ('تسليم وتسلم', 'الاستلام والتسليم', Icons.handshake_outlined, const Color(0xFF10B981), const DeliveryAndReceipt()),
+      // ('العهدة', 'عهدتك الحالية', Icons.account_balance_wallet_outlined, AppColors.yellowColor, const CovenantScreen()),
+      // ('المعدل', 'معدل الوقود', Icons.local_gas_station_outlined, const Color(0xFFEF4444), const RateScreen()),
     ];
     final theme = Theme.of(context);
 
@@ -124,8 +126,10 @@ class HomeScreen extends StatelessWidget {
                               children: [
                                 Text('أهلاً بيك يا $driverName 👋', style: AppStyles.bold.copyWith(fontSize: 18)),
                                 const SizedBox(height: 4),
-                                Text('بوابة السائق · نقلات Naolon', style: AppStyles.semiBold.copyWith(fontSize: 13, color: Colors.white70)),
+                                Text('بوابة السائق · نقلات نولوني', style: AppStyles.semiBold.copyWith(fontSize: 13, color: Colors.white70)),
                                 Text('كل رحلاتك ومستنداتك في مكان واحد', style: AppStyles.semiBold.copyWith(fontSize: 12, color: Colors.white60)),
+                                const SizedBox(height: 10),
+                                DocsValidityChips(employeeNo: userName),
                               ],
                             ),
                           ),
@@ -134,21 +138,30 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SliverToBoxAdapter(child: HrAnnouncements()),
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-                      child: Text('الأقسام', style: theme.textTheme.bodyLarge?.copyWith(fontSize: 18)),
-                    ),
+                    child: WorkDaysCard(employeeNo: userName),
                   ),
-                  // شبكة منظمة: كل الكروت بنفس الحجم والمسافات
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverGrid.count(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 0.9,
-                      children: [for (var i = 0; i < sections.length; i++) card(i)],
+                  // الأقسام بتملا باقي الشاشة لحد تحت، فمفيش مساحة فاضية:
+                  // كل كارت بعرض الشاشة وبياخد نصيبه من الطول اللي فاضل.
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < sections.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 12),
+                            Expanded(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 140),
+                                child: card(i),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ],

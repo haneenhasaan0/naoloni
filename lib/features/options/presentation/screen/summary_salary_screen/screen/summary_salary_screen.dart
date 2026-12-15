@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import '../widget/all_table.dart';
 
 class SummarySalaryScreen extends StatelessWidget {
-  const SummarySalaryScreen({super.key});
+  /// بداية فترة الراتب (يوم 21) للشهر اللي اتدار عليه من قايمة الشهور.
+  /// لو null بنعرض الفترة الحالية.
+  const SummarySalaryScreen({super.key, this.start});
+
+  final DateTime? start;
 
   @override
   Widget build(BuildContext context) {
@@ -15,11 +19,11 @@ class SummarySalaryScreen extends StatelessWidget {
             Navigator.pop(context);
           },
         ),
-        title: const Text('ملخص الراتب'),
+        title: const Text('ملخص المؤثرات'),
       ),
       backgroundColor: Theme.of(context).focusColor,
       body: SingleChildScrollView(
-        child: AllTable(),
+        child: AllTable(start: start),
       ),
     );
   }

@@ -26,7 +26,7 @@ class CustomFormField extends StatelessWidget {
 
   final BorderSide? borderSide;
   final Icon? sufIcon;
-  final Icon? preIcon;
+  final Widget? preIcon;
   final Color? fillColor;
   final int? lines;
   final TextStyle? style;

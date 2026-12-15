@@ -11,7 +11,7 @@ class TRipsNoCubit extends Cubit<TripsNoStates>{
     emit(TripsNoLoadingState());
 
     var response = await TripsRepo.getTRipDetails(start, end);
-    var filteredByName=response?.data.where((e)=>e.driverName==driverName);
+    var filteredByName=response?.data.where((e)=>e.driverName?.trim()==driverName.trim());
     int tripsNo= filteredByName?.length??0;
     if(response?.data==null){
       emit(TripsNoErrorState(errorMSg: response?.message??"حدث خطأ"));

@@ -23,18 +23,20 @@ class BuildFilter extends StatelessWidget {
             value: selected,
             isExpanded: true,
             dropdownColor: Theme.of(context).focusColor,
-            style:Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 11),
+            iconSize: 18,
             decoration: InputDecoration(
               labelText: label,
               labelStyle: const TextStyle(
                 color: AppColors.greennColor,
-                fontSize: 12,
+                fontSize: 10,
               ),
               filled: true,
+              isDense: true,
               fillColor: Theme.of(context).scaffoldBackgroundColor,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 8,
+                horizontal: 8,
+                vertical: 6,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),

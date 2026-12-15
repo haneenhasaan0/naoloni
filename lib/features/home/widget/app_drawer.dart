@@ -4,6 +4,7 @@ import 'package:qr_code/core/app_colors/app_colors.dart';
 import 'package:qr_code/core/app_styles/app_styles.dart';
 import 'package:qr_code/core/services/local/shared_pref.dart';
 import 'package:qr_code/features/home/widget/theme.dart';
+import 'package:qr_code/features/labor_law/screen/labor_law_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -18,6 +19,21 @@ class AppDrawer extends StatelessWidget {
             ListTile(
               title: Text('المظهر', style: Theme.of(context).textTheme.bodyLarge),
               trailing: const ThemeIcon(),
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.gavel),
+              title: Text('دليل الموظف', style: Theme.of(context).textTheme.bodyLarge),
+              onTap: () {
+                final nav = Navigator.of(context);
+                nav.pop(); // يقفل الدروار
+                nav.push(MaterialPageRoute(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(title: const Text('دليل الموظف')),
+                    body: const LaborLawScreen(),
+                  ),
+                ));
+              },
             ),
             const Divider(),
             ListTile(

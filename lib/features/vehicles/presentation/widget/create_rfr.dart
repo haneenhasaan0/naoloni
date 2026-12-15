@@ -19,12 +19,16 @@ class CreateRfr extends StatelessWidget {
     required this.selectedVehicleStatusId,
     required this.description,
     required this.locationControlRoom,
+    this.assetRfr = 1,
   });
   final Datum vehicle;
   final int selectedRfrListId;
   final int selectedVehicleStatusId;
   final String description;
   final String locationControlRoom;
+
+  /// الأصل اللي البلاغ عليه: 1 = عربية، 2 = مقطورة.
+  final int assetRfr;
   String _buildRfrDescriptionJson() {
     return jsonEncode([
       {
@@ -40,7 +44,7 @@ class CreateRfr extends StatelessWidget {
       businessSectorId: vehicle.businessSectorId,
       vehicleKm: vehicle.odometer ?? 0,
       rfrVehicleStatusId: selectedVehicleStatusId,
-      assetRfr: 1,
+      assetRfr: assetRfr,
       rfrEquipmentStatusId: 1,
       equipmentWorkingHrs: 0,
       locationControlRoom: locationControlRoom,
@@ -103,6 +107,12 @@ class CreateRfr extends StatelessWidget {
                           'driverId=$driverId '
                           'projectId=${mission?.projectId} trailerId=${mission?.trailerId}');
                       if (!context.mounted) return;
+                      // بلاغ المقطورة لازم يكون ليها id من مأمورية العربية.
+                      if (assetRfr == 2 && (mission?.trailerId ?? 0) == 0) {
+                        showToast(context, 'مفيش مقطورة مربوطة بالعربية',
+                            StateType.error);
+                        return;
+                      }
                       context.read<CreateRfrCubit>().createRfr(_buildRequest(
                             driverId ?? 0,
                             projectId: mission?.projectId ?? 0,

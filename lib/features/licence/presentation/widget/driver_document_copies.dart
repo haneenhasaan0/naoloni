@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -10,6 +11,7 @@ import 'package:qr_code/core/widget/snack_bar.dart';
 import 'package:qr_code/features/licence/data/repo/driver_attachment_repo.dart';
 import 'package:qr_code/features/licence/presentation/cubit/driver_details_cubit.dart';
 import 'package:qr_code/features/licence/presentation/cubit/driver_details_state.dart';
+import 'package:qr_code/features/licence/presentation/widget/license_view.dart';
 import 'package:qr_code/features/licence/presentation/widget/skeletons.dart';
 
 /// "نسخة من رخصتي" و"نسخة من بطاقتي": نفس الشكل للاتنين (عرض / تحميل / رفع)،
@@ -27,40 +29,114 @@ class _DriverDocumentCopiesState extends State<DriverDocumentCopies> {
   AttachmentTypeIds? _types;
   int? _uploadingTypeId;
 
+  Future<List<int>> _bytesOf(String url) async {
+    if (url.startsWith('file://')) {
+      return File(url.substring(7)).readAsBytes();
+    }
+    final res = await ApiProvider.dio.get<List<int>>(
+      url,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return res.data ?? const [];
+  }
+
+  static Widget _img(String url,
+          {BoxFit? fit,
+          Widget Function(BuildContext, Object, StackTrace?)? errorBuilder}) =>
+      url.startsWith('file://')
+          ? Image.file(File(url.substring(7)), fit: fit, errorBuilder: errorBuilder)
+          : Image.network(url, fit: fit, errorBuilder: errorBuilder);
+
   @override
   void initState() {
     super.initState();
     DriverAttachmentRepo.getTypeIds().then((t) {
       if (mounted) setState(() => _types = t);
     });
+    _loadAttachments();
   }
 
-  Future<void> _upload(int? typeId, int? oldImageId) async {
+  // المرفقات اللي على الـ FMS فعلًا (null = لسه بتحمّل)
+  List<DriverAttachment>? _atts;
+
+  Future<void> _loadAttachments() async {
+    final atts = await DriverAttachmentRepo.fetch(widget.employeeNo);
+    if (mounted) setState(() => _atts = atts);
+  }
+
+  Future<void> _upload(int? typeId) async {
     if (typeId == null) {
       showToast(context, 'نوع المرفق مش متاح من السيرفر');
       return;
     }
-    final file = await FilePicker.pickFile(type: FileType.image);
-    if (file?.path == null) return;
+    // صورة أو PDF (قبل كده كان صور بس، فملفات الـ PDF كانت مقفولة في الاختيار)
+    PlatformFile? file;
+    try {
+      // من غير فلتر نوع: بعض الأجهزة/الـ emulators بتسجّل الـ PDF بنوع غلط
+      // فالفلتر كان بيخفيه، فبنعرض كل الملفات ونتأكد من الامتداد بعد الاختيار.
+      file = await FilePicker.pickFile(type: FileType.any);
+    } catch (e) {
+      debugPrint('PICK FILE ERROR: $e');
+      if (mounted) showToast(context, 'تعذر فتح اختيار الملفات: $e');
+      return;
+    }
+    debugPrint('PICK FILE result: name=${file?.name} path=${file?.path} '
+        'ext=${file?.extension}');
+    if (file == null) return; // السواق قفل الشاشة من غير ما يختار
+    const allowed = ['jpg', 'jpeg', 'png', 'pdf'];
+    final ext = file.name.contains('.')
+        ? file.name.split('.').last.toLowerCase()
+        : (file.extension ?? '').toLowerCase();
+    if (!allowed.contains(ext)) {
+      if (mounted) showToast(context, 'اختار صورة أو ملف PDF بس');
+      return;
+    }
+    if (file.path == null) {
+      if (mounted) showToast(context, 'مقدرتش أقرأ الملف ده، جرّب ملف تاني');
+      return;
+    }
     setState(() => _uploadingTypeId = typeId);
     final ok = await DriverAttachmentRepo.upload(
       employeeNo: widget.employeeNo,
       typeId: typeId,
-      filePath: file!.path!,
+      filePath: file.path!,
       fileName: file.name,
-      replaceImageId: oldImageId,
     );
     if (!mounted) return;
-    setState(() => _uploadingTypeId = null);
     if (ok) {
-      showToast(context, 'تم رفع الصورة', StateType.success);
-      context.read<DriverDetailsCubit>().getDriverDetails(widget.employeeNo);
+      // نعرض الملف الجديد على طول من غير ما السواق يخرج ويرجع للشاشة
+      setState(() {
+        _uploadingTypeId = null;
+        _atts = DriverAttachmentRepo.lastFetched ?? _atts;
+      });
+      showToast(context, 'تم رفع الملف', StateType.success);
     } else {
-      showToast(context, 'فشل رفع الصورة، جرّبي تاني');
+      setState(() => _uploadingTypeId = null);
+      showToast(context, 'فشل رفع الملف، جرّب تاني');
+      await _loadAttachments(); // نحدّث برضه لو السيرفر حفظه متأخر
     }
   }
 
-  void _view(String url, String title) {
+  static bool _isPdf(String url) =>
+      url.split('?').first.toLowerCase().endsWith('.pdf');
+
+  Future<void> _view(String url, String title) async {
+    if (_isPdf(url)) {
+      try {
+        final bytes = await _bytesOf(url);
+        if (!mounted) return;
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => LicensePdfScreen(
+            pdfBytes: bytes,
+            fileName: title,
+          ),
+        ));
+      } catch (e) {
+        if (mounted) showToast(context, 'تعذر فتح الملف: $e');
+      }
+      return;
+    }
+    if (!mounted) return;
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -75,7 +151,7 @@ class _DriverDocumentCopiesState extends State<DriverDocumentCopies> {
             ),
             Flexible(
               child: InteractiveViewer(
-                child: Image.network(
+                child: _img(
                   url,
                   errorBuilder: (_, _, _) => const Padding(
                     padding: EdgeInsets.all(24),
@@ -92,14 +168,11 @@ class _DriverDocumentCopiesState extends State<DriverDocumentCopies> {
 
   Future<void> _download(String url, String name) async {
     try {
-      final res = await ApiProvider.dio.get<List<int>>(
-        url,
-        options: Options(responseType: ResponseType.bytes),
-      );
+      final bytes = await _bytesOf(url);
       final ext = url.contains('.') ? url.split('.').last.split('?').first : 'jpg';
       final saved = await FilePicker.saveFile(
         fileName: '$name.$ext',
-        bytes: Uint8List.fromList(res.data ?? []),
+        bytes: Uint8List.fromList(bytes),
       );
       if (!mounted) return;
       if (saved != null) showToast(context, 'تم الحفظ', StateType.success);
@@ -113,7 +186,7 @@ class _DriverDocumentCopiesState extends State<DriverDocumentCopies> {
     return BlocBuilder<DriverDetailsCubit, DriverDetailsState>(
       builder: (context, state) {
         // شكل الكروت وهي بتحمّل (هيكل بنفس تصميمها) وبعدين fade للبيانات الحقيقية
-        if (state is! DriverDetailsSuccess) {
+        if (state is! DriverDetailsSuccess || _atts == null) {
           return const AnimatedSwitcher(
             duration: Duration(milliseconds: 400),
             child: Column(
@@ -123,9 +196,10 @@ class _DriverDocumentCopiesState extends State<DriverDocumentCopies> {
             ),
           );
         }
-        final atts = DriverAttachmentRepo.parse(state.driverDetails.first.driverAttachementJson);
+        final atts = _atts!;
         DriverAttachment? latest(int? typeId) =>
             typeId == null ? null : atts.where((a) => a.typeId == typeId).lastOrNull;
+        // بنعرض بس اللي موجود فعلًا على السيرفر (الـ FMS)
         final license = latest(_types?.licenseId);
         final idCard = latest(_types?.idCardId);
 
@@ -143,7 +217,7 @@ class _DriverDocumentCopiesState extends State<DriverDocumentCopies> {
               uploading: _uploadingTypeId != null && _uploadingTypeId == _types?.licenseId,
               onView: () => _view(license!.url, 'رخصتي'),
               onDownload: () => _download(license!.url, 'license'),
-              onUpload: () => _upload(_types?.licenseId, license?.id),
+              onUpload: () => _upload(_types?.licenseId),
             ),
             _CopyCard(
               title: 'نسخة من بطاقتي',
@@ -153,7 +227,7 @@ class _DriverDocumentCopiesState extends State<DriverDocumentCopies> {
               uploading: _uploadingTypeId != null && _uploadingTypeId == _types?.idCardId,
               onView: () => _view(idCard!.url, 'بطاقتي'),
               onDownload: () => _download(idCard!.url, 'id_card'),
-              onUpload: () => _upload(_types?.idCardId, idCard?.id),
+              onUpload: () => _upload(_types?.idCardId),
             ),
           ],
         ));
@@ -240,8 +314,11 @@ class _CopyCard extends StatelessWidget {
                             color: accent.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: has
-                              ? Image.network(
+                          child: has && _DriverDocumentCopiesState._isPdf(attachment!.url)
+                              ? Icon(Icons.picture_as_pdf_rounded,
+                                  size: 30, color: AppColors.redColor)
+                              : has
+                              ? _DriverDocumentCopiesState._img(
                                   attachment!.url,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) => Icon(icon, size: 30, color: accent),

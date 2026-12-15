@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:qr_code/core/app_styles/app_styles.dart';
+import 'package:qr_code/core/widget/egp_icon.dart';
 
 class CustomContainer extends StatelessWidget {
   const CustomContainer({
     super.key,
     required this.color,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     required this.text1,
     required this.text2,
     this.iconColor,
@@ -13,7 +15,8 @@ class CustomContainer extends StatelessWidget {
 
   final Color color;
   final Color? iconColor;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final String text1;
   final String text2;
 
@@ -36,7 +39,9 @@ class CustomContainer extends StatelessWidget {
           Positioned(
             left: -10,
             bottom: -10,
-            child: Icon(icon, size: 72, color: Colors.white.withValues(alpha: 0.15)),
+            child: iconWidget != null
+                ? EgpIcon(size: 72, color: Colors.white.withValues(alpha: 0.15))
+                : Icon(icon, size: 72, color: Colors.white.withValues(alpha: 0.15)),
           ),
           Padding(
             padding: const EdgeInsets.all(14),
@@ -48,7 +53,7 @@ class CustomContainer extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), shape: BoxShape.circle),
-                      child: Icon(icon, color: Colors.white, size: 16),
+                      child: iconWidget ?? Icon(icon, color: Colors.white, size: 16),
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: Text(text1, style: AppStyles.semiBold.copyWith(fontSize: 12))),

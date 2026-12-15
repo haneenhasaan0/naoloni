@@ -10,8 +10,11 @@ import '../../cubit/rfr_details_cubit/rfr_details_state.dart';
 import '../create_rfr.dart';
 
 class Case2 extends StatefulWidget {
-  const Case2({super.key, required this.vehicle});
+  const Case2({super.key, required this.vehicle, this.assetRfr = 1});
   final Datum vehicle;
+
+  /// الأصل اللي البلاغ عليه: 1 = عربية، 2 = مقطورة.
+  final int assetRfr;
   @override
   State<Case2> createState() => _Case2State();
 }
@@ -74,7 +77,9 @@ class _Case2State extends State<Case2> {
                         isFormValid = _checkFormValid(cubit);
                       });
                     },
-                    type: "حالة مركبة البلاغ",
+                    type: widget.assetRfr == 2
+                        ? "حالة مقطورة البلاغ"
+                        : "حالة مركبة البلاغ",
                     items: state.response.first.rfrVehicleStatus,
                   ),
                   const SizedBox(height: 24),
@@ -115,6 +120,7 @@ class _Case2State extends State<Case2> {
                   if (isFormValid)
                     CreateRfr(
                       vehicle: widget.vehicle,
+                      assetRfr: widget.assetRfr,
                       selectedRfrListId: selectedRfrListId!,
                       selectedVehicleStatusId: selectedVehicleStatusId!,
                       description: description ?? '',

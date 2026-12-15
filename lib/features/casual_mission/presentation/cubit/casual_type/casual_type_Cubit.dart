@@ -18,14 +18,14 @@ class CasualMissionTypeCubit extends Cubit<CasualMissionTypeState> {
       }
 
       if (response.data.isEmpty) {
-        emit(CasualMissionTypeError(msg: 'Data is empty'));
+        emit(CasualMissionTypeError(msg: 'مفيش بيانات'));
         return;
       }
 
       final list = response.data.first;
 
       if (list.casualMissionType.isEmpty) {
-        emit(CasualMissionTypeError(msg: 'Casual Mission Type is empty'));
+        emit(CasualMissionTypeError(msg: 'مفيش أنواع مأموريات'));
         return;
       }
 

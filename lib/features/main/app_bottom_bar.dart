@@ -11,10 +11,9 @@ class AppBottomBar extends StatelessWidget {
 
   static const _items = [
     (Icons.home_rounded, 'الرئيسية'),
-    (Icons.qr_code_scanner, 'مسح الرمز'),
+    (Icons.local_shipping_outlined, 'بلاغ / رحلة'),
     (Icons.assignment_outlined, 'مأمورية'),
-    (Icons.badge_outlined, 'الرخصة'),
-    (Icons.gavel, 'قانون العمل'),
+    (Icons.badge_outlined, 'المستندات'),
   ];
 
   static const _skyBlue = Color(0xFF38BDF8);

@@ -164,6 +164,8 @@ class AttendanceStatus {
         required this.id,
         required this.wage,
         this.parentAttendanceStatusId,
+        this.descriptionNameEn = '',
+        this.descriptionNameAr = '',
     });
 
     String attendanceStatusNameEn;
@@ -174,7 +176,21 @@ class AttendanceStatus {
     double wage;
     int? parentAttendanceStatusId;
 
+    /// وصف الحالة (النوع): "حضور" لـ P، "راحة" لـ D... ده اللي FMS بيعرضه جنب الحرف.
+    String descriptionNameEn;
+    String descriptionNameAr;
+
+    /// أحسن اسم نعرضه جنب الحرف: العربي لو موجود، وإلا الوصف التاني.
+    String get typeName {
+      for (final s in [descriptionNameAr, descriptionNameEn]) {
+        if (s.trim().isNotEmpty) return s.trim();
+      }
+      return '';
+    }
+
     factory AttendanceStatus.fromJson(Map<dynamic, dynamic> json) => AttendanceStatus(
+        descriptionNameEn: _str(json["descriptionNameEN"] ?? json["descriptionNameEn"]),
+        descriptionNameAr: _str(json["descriptionNameAR"] ?? json["descriptionNameAr"]),
         attendanceStatusNameEn: _str(json["attendanceStatusNameEn"]),
         code: _str(json["code"]),
         isDeleted: _bool(json["isDeleted"]),

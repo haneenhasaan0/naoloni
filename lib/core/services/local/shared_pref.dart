@@ -78,6 +78,13 @@ class SharedPref {
     await setBool(kLoggedIn, value);
   }
 
+  /// Clears session tokens and marks the user as logged out.
+  static Future<void> clearAuth() async {
+    await sharedPref.remove(kToken);
+    await sharedPref.remove(refToken);
+    await setLoggedIn(false);
+  }
+
   static bool  getLoggedIn (){
     return getBool(kLoggedIn) ?? false;
   }

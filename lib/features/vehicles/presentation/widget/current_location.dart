@@ -31,7 +31,7 @@ class _CurrentLocationFieldState extends State<CurrentLocationField> {
 
       if (!serviceEnabled) {
         await Geolocator.openLocationSettings();
-        throw Exception('فعّل خدمة الموقع وجربي تاني');
+        throw Exception('فعّل خدمة الموقع وجرّب تاني');
       }
 
       LocationPermission permission = await Geolocator.checkPermission();
@@ -156,7 +156,7 @@ class _CurrentLocationFieldState extends State<CurrentLocationField> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Latitude: $latitude\nLongitude: $longitude',
+              'خط العرض: $latitude\nخط الطول: $longitude',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),

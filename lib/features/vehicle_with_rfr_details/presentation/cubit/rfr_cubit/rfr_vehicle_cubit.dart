@@ -21,9 +21,28 @@ class RfrVehicleCubit extends Cubit<RfrVehicleState> {
 
       final searchedPlate = plateNum.trim().toLowerCase();
 
-      final vehicles = response.data.where((vehicle) {
+      final opened = response.data.where((vehicle) {
         return vehicle.vehiclePlateNumber?.trim().toLowerCase() == searchedPlate;
       }).toList();
+
+      final orders = (await RfrVehicleRepo.getWorkshopOrders())
+          .where((o) =>
+              o.record.vehiclePlateNumber?.trim().toLowerCase() ==
+              searchedPlate)
+          .toList()
+        ..sort((a, b) => (b.record.id ?? 0).compareTo(a.record.id ?? 0));
+
+      // نفس أولوية VehicleDetailsCubit: أمر شغل Active الأول، وبعدين البلاغ
+      // المفتوح، وبعدين آخر أمر شغل اتقفل. (قبل كده كان الـ Opened بيغلب الـ Active.)
+      final running = orders.where((o) => o.isActive).map((o) => o.record).toList();
+      final openedOrders = RfrVehicleRepo.openedOrders(orders);
+      final vehicles = running.isNotEmpty
+          ? running
+          : opened.isNotEmpty
+              ? opened
+              : openedOrders.isNotEmpty
+                  ? openedOrders
+                  : orders.map((o) => o.record).toList();
 
       if (vehicles.isEmpty) {
         emit(RfrVehicleFailState(

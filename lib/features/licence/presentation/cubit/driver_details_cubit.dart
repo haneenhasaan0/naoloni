@@ -8,10 +8,10 @@ class DriverDetailsCubit extends Cubit<DriverDetailsState> {
   Future<void> getDriverDetails(String id) async {
     emit(DriverDetailsLoading());
     try {
-      final response = await DriverDetailsRepo.getDriverDetails();
+      final response = await DriverDetailsRepo.getDriverDetails(id);
 
       if (response == null) {
-        emit(DriverDetailsFail(msg: 'Failed to fetch driver details'));
+        emit(DriverDetailsFail(msg: 'تعذر تحميل بيانات السواق'));
         return;
       }
 

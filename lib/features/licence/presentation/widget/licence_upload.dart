@@ -22,18 +22,17 @@ class _LicenceUploadState extends State<LicenceUpload> {
     });
 
     try {
-      final PlatformFile? file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-      );
+      // من غير فلتر نوع (بعض الأجهزة بتسجّل الـ PDF بنوع غلط فبيختفي)،
+      // والتأكد إنه PDF بيتم بعد الاختيار من اسم الملف.
+      final PlatformFile? file = await FilePicker.pickFile(type: FileType.any);
 
       if (!mounted) return;
 
         if (file != null) {
-          if (file.extension?.toLowerCase() != 'pdf') {
+          if (!file.name.toLowerCase().endsWith('.pdf')) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('من فضلك اختاري ملف PDF فقط'),
+                content: Text('من فضلك اختار ملف PDF فقط'),
               ),
             );
             return;

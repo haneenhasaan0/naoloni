@@ -5,6 +5,7 @@ import 'package:qr_code/core/services/api_provider/api_constants.dart';
 import 'package:qr_code/core/services/api_provider/api_provider.dart';
 import 'package:qr_code/core/services/local/shared_pref.dart';
 import 'package:qr_code/features/login/data/model/login_response.dart';
+import 'package:qr_code/features/notofication_service/push_service.dart';
 
 class LoginRepo {
   static Future<LoginResponse?> login(String id, String password) async {
@@ -22,6 +23,9 @@ class LoginRepo {
         SharedPref.setUser(data);
         SharedPref.setLoggedIn(true);
         SharedPref.setRefreshToken(data.refreshToken);
+        // نسجّل الموبايل عشان توصله إشعارات حالة الـ RFR
+        await SharedPref.setLoggedIn(true);
+        PushService.register();
       return data;
       } else {
         return null;

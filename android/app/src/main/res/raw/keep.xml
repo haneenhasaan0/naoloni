@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- الأيقونات دي بتتنادي بالاسم من كود الإشعارات، فنمنع الـ release build من حذفها -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_vacation,@drawable/ic_notif_large" />

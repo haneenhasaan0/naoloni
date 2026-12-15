@@ -17,14 +17,14 @@ class VehicleListCubit extends Cubit<VehicleListState> {
       }
 
       if (response.data.isEmpty) {
-        emit(VehicleListError(msg: 'Data is empty'));
+        emit(VehicleListError(msg: 'مفيش بيانات'));
         return;
       }
 
       final list = response.data.first;
 
       if (list.vehicleTipper.isEmpty) {
-        emit(VehicleListError(msg: 'VehicleTipper is empty'));
+        emit(VehicleListError(msg: 'مفيش عربيات'));
         return;
       }
 
