@@ -25,7 +25,6 @@ class LicenceScreen extends StatelessWidget {
     final isDark =
         Provider.of<AppThemeProvider>(context).themeMode == ThemeMode.dark;
 
-    final theme = Theme.of(context);
 
 
 

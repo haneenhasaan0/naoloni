@@ -4,8 +4,6 @@ import 'package:qr_code/features/main/main_screen.dart';
 import 'package:qr_code/features/scanning/screen/rfr_screen.dart';
 import 'package:qr_code/features/splash_screen/presentation/cubit/splash_cubit.dart';
 import 'package:qr_code/features/splash_screen/presentation/screen/splash_screen.dart';
-import '../../features/casual_mission/presentation/cubit/casual_mission/casual_mission_cubit.dart';
-import '../../features/casual_mission/presentation/screen/casual_mission.dart';
 import '../../features/login/presentation/cubit/login/login_cubit/login_cubit.dart';
 import '../../features/login/presentation/screen/login_screen.dart';
 import '../../features/month details/presentation/screen/moth_details_screen.dart';

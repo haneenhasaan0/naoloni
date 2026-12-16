@@ -175,7 +175,7 @@ class _HrAnnouncementsState extends State<HrAnnouncements> {
       child: Column(
         children: [
           SizedBox(
-            height: 112,
+            height: 120,
             child: PageView.builder(
               controller: _page,
               itemCount: news.length,

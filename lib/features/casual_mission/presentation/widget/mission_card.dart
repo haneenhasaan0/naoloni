@@ -7,11 +7,9 @@ import 'package:qr_code/features/home/data/repo/driver_vehicle_repo.dart';
 import 'package:qr_code/features/casual_mission/data/repo/vehicle_plates_repo.dart';
 import 'package:qr_code/features/licence/presentation/widget/shimmer_license.dart';
 import 'package:qr_code/features/login/presentation/widget/user_name_widget.dart';
-import 'package:qr_code/features/login/data/repo/driver_name_repo.dart';
 import '../../../../core/widget/snack_bar.dart';
 import '../../../licence/data/repo/driver_details_repo.dart';
 import '../../data/model/casual_mission_request.dart';
-import '../../data/model/mission.dart';
 import '../cubit/casual_type/casual_type_Cubit.dart';
 import '../cubit/casual_type/casual_type_state.dart';
 import 'mission_date_field.dart';
@@ -68,7 +66,6 @@ class _MissionCardState extends State<MissionCard> {
 
   int? _driverId, _vehicleId, _typeId,sectorId;
   double _wage = 0;
-  String? _driverName;
   LinkedVehicle? _linked; // العربية المربوطة بالسواق
   bool _linkedLoaded = false;
   VehicleLists _lists = (tipper: <VehicleOption>[], flatbed: <VehicleOption>[]);
@@ -137,11 +134,6 @@ class _MissionCardState extends State<MissionCard> {
       _driverId = driver?.driverId;
 
       sectorId = driver?.businessSectorId;
-      final names = await DriverNameRepo.getName();
-      final staff = names?.data
-          .where((d) => d.userName?.trim() == code)
-          .firstOrNull;
-      _driverName = staff?.fleetStaffName;
     } catch (e) {
       debugPrint('LOAD DRIVER ERROR: $e');
     }
