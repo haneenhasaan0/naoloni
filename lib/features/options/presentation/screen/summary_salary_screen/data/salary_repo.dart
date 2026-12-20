@@ -54,11 +54,17 @@ class SalarySummary {
   static const nonWorkCodes = {'D', 'X', 'S', 'SS'};
 
   /// الحرف (D, X...) بيبقى في اسم الحالة مش في `code`، فبنشيّك على الاتنين.
-  static bool isNonWork(AttendanceStatus s) => [
-        s.attendanceStatusNameEn,
+  /// وكمان أي حالة نوعها "راحة" (حتى لو حرفها مختلف) مابتتحسبش يوم شغل.
+  static bool isNonWork(AttendanceStatus s) =>
+      [s.attendanceStatusNameEn, s.attendanceStatusNameAr, s.code]
+          .any((v) => nonWorkCodes.contains(v.trim().toUpperCase())) ||
+      isRest(s);
+
+  static bool isRest(AttendanceStatus s) => [
+        s.descriptionNameAr,
+        s.descriptionNameEn,
         s.attendanceStatusNameAr,
-        s.code,
-      ].any((v) => nonWorkCodes.contains(v.trim().toUpperCase()));
+      ].any((v) => v.contains('راحة') || v.contains('راحه') || v.trim().toLowerCase() == 'rest');
 
   /// أيام العمل: كل يوم حالته (أو حالة أبوه) مش من [nonWorkCodes].
   final int workDays;

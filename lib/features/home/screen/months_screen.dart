@@ -7,7 +7,7 @@ import 'package:qr_code/features/home/widget/app_drawer.dart';
 import 'package:qr_code/features/home/widget/driver_details.dart';
 import 'package:qr_code/features/home/widget/hr_announcements.dart';
 import 'package:qr_code/features/home/widget/docs_validity_chips.dart';
-import 'package:qr_code/features/home/widget/work_days_card.dart';
+import 'package:qr_code/features/home/widget/work_vacation_dashboard.dart';
 import 'package:qr_code/features/home/widget/list_of_month.dart';
 // import 'package:qr_code/features/msgs/screen/msgs_screen.dart';
 // import 'package:qr_code/features/rate/screen/rate_screen.dart';
@@ -140,7 +140,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SliverToBoxAdapter(child: HrAnnouncements()),
                   SliverToBoxAdapter(
-                    child: WorkDaysCard(employeeNo: userName),
+                    child: WorkVacationDashboard(employeeNo: userName),
                   ),
                   // الأقسام بتملا باقي الشاشة لحد تحت، فمفيش مساحة فاضية:
                   // كل كارت بعرض الشاشة وبياخد نصيبه من الطول اللي فاضل.

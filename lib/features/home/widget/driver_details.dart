@@ -57,18 +57,48 @@ class _DriverDetailsState extends State<DriverDetails> {
         padding: const EdgeInsets.all(8.0),
         child: Row(
           children: [
+            // الصورة الشخصية: صورة السواق لو اختارها، وإلا أيقونة شخص. الكاميرا = اضغط للتغيير
             InkWell(
               onTap: pickImage,
-              child: Container(
-                height: 32,
-                width: 32,
-                decoration: BoxDecoration(
-                  color: AppColors.darkGreenColor,
-                  borderRadius: BorderRadius.circular(32),
-                  border: Border.all(color: AppColors.greenColor),
-                  image: imagePath != null && File(imagePath!).existsSync()
-                      ? DecorationImage(image: FileImage(File(imagePath!)), fit: BoxFit.cover)
-                      : null,
+              customBorder: const CircleBorder(),
+              child: SizedBox(
+                width: 46,
+                height: 46,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Builder(builder: (context) {
+                      final hasImage = imagePath != null && File(imagePath!).existsSync();
+                      return Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFE2E8F0),
+                          border: Border.all(color: AppColors.greenColor, width: 2),
+                          image: hasImage
+                              ? DecorationImage(image: FileImage(File(imagePath!)), fit: BoxFit.cover)
+                              : null,
+                        ),
+                        child: hasImage
+                            ? null
+                            : const Icon(Icons.person_rounded, size: 32, color: Color(0xFF94A3B8)),
+                      );
+                    }),
+                    PositionedDirectional(
+                      end: -2,
+                      bottom: -2,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: AppColors.greenColor,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Theme.of(context).focusColor, width: 1.5),
+                        ),
+                        child: const Icon(Icons.camera_alt_rounded, size: 11, color: Colors.white),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

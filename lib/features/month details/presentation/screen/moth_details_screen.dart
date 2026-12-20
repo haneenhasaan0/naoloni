@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:qr_code/core/app_colors/app_colors.dart';
-import 'package:qr_code/core/widget/egp_icon.dart';
 import 'package:qr_code/core/services/local/shared_pref.dart';
 import 'package:qr_code/features/options/presentation/screen/summary_salary_screen/data/salary_repo.dart';
 import 'package:qr_code/features/month%20details/presentation/widget/no_of_trips_widget.dart';
@@ -81,29 +80,12 @@ class _MonthDetailsScreenState extends State<MonthDetailsScreen> {
                   final s = snap.data;
                   final loading = snap.connectionState != ConnectionState.done;
                   String v(String? x) => loading ? '...' : (x ?? '-');
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Expanded(
-                        child: CustomContainer(
-                          color: AppColors.greenColor,
-                          iconWidget: const EgpIcon(size: 16, color: Colors.white),
-                          iconColor: Colors.white,
-                          text1: "اجمالي الراتب",
-                          text2: v(s == null ? null : '${s.finalTotal.toStringAsFixed(2)} ج.م'),
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: CustomContainer(
-                          color: AppColors.darkBlueColor,
-                          icon: Icons.calendar_month,
-                          iconColor: Colors.white,
-                          text1: "ايام العمل",
-                          text2: v(s == null ? null : '${s.workDays} يوم'),
-                        ),
-                      ),
-                    ],
+                  return CustomContainer(
+                    color: AppColors.darkBlueColor,
+                    icon: Icons.calendar_month,
+                    iconColor: Colors.white,
+                    text1: "ايام العمل",
+                    text2: v(s == null ? null : '${s.workDays} يوم'),
                   );
                 },
               )),
