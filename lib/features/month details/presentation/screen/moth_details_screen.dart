@@ -12,10 +12,14 @@ class MonthDetailsScreen extends StatefulWidget {
     super.key,
     required this.month,
     required this.driverName,
+    this.year,
   });
 
   final String month;
   final String driverName;
+
+  /// السنة المختارة من فلتر الشهور. لو null بنحسبها من تاريخ النهارده زي الأول.
+  final int? year;
 
   @override
   State<MonthDetailsScreen> createState() => _MonthDetailsScreenState();
@@ -26,7 +30,9 @@ class _MonthDetailsScreenState extends State<MonthDetailsScreen> {
   String get driverName => widget.driverName;
 
   /// بداية فترة راتب الشهر ده (21) وملخصها من السيرفر.
-  late final DateTime salaryStart = SalaryRepo.startForMonth(getMonthNumber(month));
+  late final DateTime salaryStart = widget.year == null
+      ? SalaryRepo.startForMonth(getMonthNumber(month))
+      : SalaryRepo.startForMonthOfYear(getMonthNumber(month), widget.year!);
   late final Future<SalarySummary?> salaryFuture = SalaryRepo.getSummary(
     SharedPref.getUser()?.userName ?? '',
     start: salaryStart,
@@ -65,7 +71,7 @@ class _MonthDetailsScreenState extends State<MonthDetailsScreen> {
           child: child,
         );
     return Scaffold(
-      appBar: AppBar(title: Text('تفاصيل $month')),
+      appBar: AppBar(title: Text('تفاصيل $month ${SalaryRepo.periodEnd(salaryStart).year}')),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(12.0),

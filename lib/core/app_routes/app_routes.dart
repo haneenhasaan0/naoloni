@@ -98,7 +98,8 @@ class AppRoutes {
           final extra = state.extra as Map<String, dynamic>;
           final driverName = extra['driverName'].toString();
           final month = extra['month'].toString();
-          return MonthDetailsScreen(month: month, driverName: driverName);
+          final year = extra['year'] as int?;
+          return MonthDetailsScreen(month: month, driverName: driverName, year: year);
         },
       ),
       GoRoute(

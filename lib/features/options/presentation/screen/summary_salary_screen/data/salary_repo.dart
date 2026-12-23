@@ -86,6 +86,9 @@ class SalaryRepo {
   /// راتب "شهر [month]" (1..12) = من 21 الشهر اللي قبله لحد 20 الشهر ده
   /// (نوفمبر = 21 أكتوبر → 20 نوفمبر). بترجّع بداية الفترة (يوم 21).
   /// لو الفترة لسه ما بدأتش (شهر جاي في السنة دي) بناخد نفس الشهر من السنة اللي فاتت.
+  /// بداية فترة شهر [month] في سنة [year]: يوم 21 من الشهر اللي قبله.
+  static DateTime startForMonthOfYear(int month, int year) => DateTime(year, month - 1, 21);
+
   static DateTime startForMonth(int month, [DateTime? now]) {
     final n = now ?? DateTime.now();
     final s = DateTime(n.year, month - 1, 21);
