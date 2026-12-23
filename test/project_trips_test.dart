@@ -34,10 +34,10 @@ void main() {
     expect(g.first.trips.map((t) => t.tripId), [3, 2]); // oldest first
   });
 
-  test('quantity = loaded - empty weight, last waybill', () {
+  test('fallback quantity = weight logged with the waybill, last waybill', () {
     final x = TripExtrasRepo.parse(
-        '[{"Weight":20.5,"WayBill":""},{"Weight":80.15,"WayBill":"300120"},{"Weight":0}]');
-    expect(x.quantity, closeTo(59.65, 0.001));
+        '[{"Weight":20.5,"WayBill":""},{"Weight":30,"WayBill":"300120"},{"Weight":0}]');
+    expect(x.quantity, 30);
     expect(x.waybill, '300120');
     expect(TripExtrasRepo.parse(null).quantity, isNull);
   });

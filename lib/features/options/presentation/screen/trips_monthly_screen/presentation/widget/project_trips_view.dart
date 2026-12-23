@@ -48,33 +48,38 @@ class TripExtrasRepo {
   static Future<TripExtras?> _load(int tripId) async {
     final row = await VehicleTripRepo.byId(tripId);
     if (row == null) return null;
-    return parse(row['tripStatusLogJson']);
+    final x = parse(row['tripStatusLogJson']);
+    // نفس عمود QTY في شاشة الـ Tipper على الـ FMS: وزن بوليصة التحميل للرحلة.
+    final loadWeight = _num(row['loadWayBillWeight'] ?? row['LoadWayBillWeight']);
+    return (quantity: loadWeight ?? x.quantity, waybill: x.waybill);
   }
 
-  /// الكمية = الوزن القائم - الوزن الفارغ (لو في وزنين)، والـ Waybill آخر واحد متسجّل.
+  static double? _num(dynamic v) {
+    final d = double.tryParse('${v ?? ''}');
+    return (d == null || d <= 0) ? null : d;
+  }
+
+  /// احتياطي لو الرحلة مافيهاش loadWayBillWeight: الوزن المتسجّل مع بوليصة التحميل
+  /// (آخر وزن عليه WayBill)، وإلا آخر وزن متسجّل. والـ Waybill آخر واحد متسجّل.
   static TripExtras parse(dynamic logJson) {
     final logs = <Map>[];
     if (logJson is String && logJson.trim().isNotEmpty) {
       final d = jsonDecode(logJson);
       if (d is List) logs.addAll(d.whereType<Map>().where((l) => l['IsDeleted'] != true));
     }
-    final weights = [
-      for (final l in logs)
-        if ((double.tryParse('${l['Weight']}') ?? 0) > 0) double.parse('${l['Weight']}'),
-    ];
-    double? qty;
-    if (weights.length >= 2) {
-      weights.sort();
-      qty = weights.last - weights.first;
-    } else if (weights.length == 1) {
-      qty = weights.first;
-    }
+    double? qty, qtyWithWaybill;
     var waybill = '';
     for (final l in logs) {
-      final w = '${l['WayBill'] ?? ''}'.trim();
-      if (w.isNotEmpty && w != 'null') waybill = w;
+      final w = _num(l['Weight']);
+      final b = '${l['WayBill'] ?? ''}'.trim();
+      final hasWaybill = b.isNotEmpty && b != 'null';
+      if (hasWaybill) waybill = b;
+      if (w != null) {
+        qty = w;
+        if (hasWaybill) qtyWithWaybill = w;
+      }
     }
-    return (quantity: qty, waybill: waybill);
+    return (quantity: qtyWithWaybill ?? qty, waybill: waybill);
   }
 }
 
