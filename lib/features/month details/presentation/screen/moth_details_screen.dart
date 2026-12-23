@@ -79,7 +79,7 @@ class _MonthDetailsScreenState extends State<MonthDetailsScreen> {
             spacing: 20,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              pop(0, MonthWidget(month: month)),
+              pop(0, MonthWidget(month: month, year: SalaryRepo.periodEnd(salaryStart).year)),
               pop(1, FutureBuilder<SalarySummary?>(
                 future: salaryFuture,
                 builder: (context, snap) {
